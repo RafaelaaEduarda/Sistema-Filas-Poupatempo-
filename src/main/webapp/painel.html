@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Poupatempo - Painel Público</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body>
+    <div id="app" class="container" style="text-align: center;">
+        <h1>PAINEL DE CHAMADAS</h1>
+
+        <div v-if="erroConexao"
+            style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+            Tentando reconectar ao servidor...
+        </div>
+
+        <div style="background: #e6f7ff; padding: 30px; border-radius: 8px; margin: 20px 0; border: 2px solid #004a8d;">
+            <h2 style="margin-top: 0;">Senha Chamada</h2>
+
+            <div style="font-size: 68px; font-weight: bold; color: #004a8d; letter-spacing: 2px;">
+                {{ senhaChamada ? senhaChamada.codigoSenha : 'AGUARDANDO' }}
+            </div>
+
+            <div v-if="senhaChamada" style="margin: 10px 0;">
+                <span :style="{
+                    backgroundColor: senhaChamada.prioritaria ? '#dc3545' : '#004a8d',
+                    color: 'white',
+                    padding: '4px 12px',
+                    borderRadius: '12px',
+                    fontSize: '14px',
+                    fontWeight: 'bold'
+                }">
+                    {{ senhaChamada.prioritaria ? 'PRIORITÁRIA' : 'NORMAL' }}
+                </span>
+                <p style="color: #555; margin-top: 8px;">{{ senhaChamada.tipoAtendimento }}</p>
+            </div>
+
+            <h3 style="font-size: 28px; margin-bottom: 0;">
+                Guichê: <span style="color: #28a745; font-size: 36px;">{{ senhaChamada ? senhaChamada.guicheNumero :
+                    '--' }}</span>
+            </h3>
+        </div>
+
+        <h2>Últimas Senhas Chamadas</h2>
+        <table style="width: 100%; margin-top: 10px; border-collapse: collapse; text-align: center;">
+            <thead>
+                <tr style="background: #004a8d; color: white;">
+                    <th style="padding: 12px;">Senha</th>
+                    <th style="padding: 12px;">Serviço</th>
+                    <th style="padding: 12px;">Tipo</th>
+                    <th style="padding: 12px;">Guichê</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="historico.length === 0">
+                    <td colspan="4" style="padding: 15px; color: #777;">Nenhuma senha anterior registrada.</td>
+                </tr>
+                <tr v-for="item in historico" :key="item.codigoSenha" style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 12px; font-weight: bold; font-size: 18px;">{{ item.codigoSenha }}</td>
+                    <td style="padding: 12px;">{{ item.tipoAtendimento }}</td>
+                    <td style="padding: 12px;">{{ item.prioritaria ? 'Prioritária' : 'Normal' }}</td>
+                    <td style="padding: 12px; font-weight: bold; color: #28a745; font-size: 18px;">{{ item.guicheNumero
+                        }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="js/painelApp.js"></script>
+</body>
+
+</html>
