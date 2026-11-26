@@ -1,0 +1,26 @@
+# --- MAVEN ---
+target/
+*.class
+
+# --- VSCODE & IDEs ---
+.vscode/
+.classpath
+.project
+.settings/
+*.iml
+.idea/
+
+# --- SISTEMA OPERACIONAL ---
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+~*
+.directory
