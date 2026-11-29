@@ -1,0 +1,224 @@
+/* =====================================================================
+   Estilos da interface do Atendente (guiche.html)
+   Complementa o style.css comum; classes com prefixo "at-"
+   ===================================================================== */
+
+[v-cloak] {
+    display: none;
+}
+
+/* ---------- Mensagens ---------- */
+.at-mensagem {
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: #d4edda;
+    color: #155724;
+    font-weight: bold;
+}
+
+.at-mensagem.erro {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* ---------- Login ---------- */
+.at-login label {
+    font-weight: bold;
+}
+
+.at-login input,
+.at-login select {
+    display: block;
+}
+
+/* ---------- Cabeçalho do guichê ---------- */
+.at-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* ---------- Cartões ---------- */
+.at-card {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #dde3ea;
+    border-radius: 8px;
+}
+
+.at-card h2 {
+    margin-top: 0;
+}
+
+.at-atual {
+    text-align: center;
+    background: #e6f7ff;
+    border: 2px solid #004a8d;
+}
+
+.at-codigo {
+    font-size: 48px;
+    font-weight: bold;
+    color: #004a8d;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.at-status {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: #6c757d;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.at-horarios {
+    color: #555;
+    margin-bottom: 0;
+}
+
+.at-vazio {
+    color: #777;
+    font-size: 18px;
+    text-align: center;
+    padding: 10px;
+}
+
+/* ---------- Etiquetas normal / prioritária ---------- */
+.at-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.at-badge.normal {
+    background: #004a8d;
+}
+
+.at-badge.prio {
+    background: #dc3545;
+}
+
+/* ---------- Botões de ação ---------- */
+.at-acoes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.at-acoes button {
+    margin: 0;
+    padding: 14px 10px;
+    font-weight: bold;
+}
+
+.at-btn-chamar {
+    background-color: #004a8d;
+}
+
+.at-btn-iniciar {
+    background-color: #28a745;
+}
+
+.at-btn-iniciar:hover {
+    background-color: #1e7e34;
+}
+
+.at-btn-finalizar {
+    background-color: #dc3545;
+}
+
+.at-btn-finalizar:hover {
+    background-color: #a71d2a;
+}
+
+.at-btn-ausente {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.at-btn-ausente:hover {
+    background-color: #d39e00;
+}
+
+.at-btn-sair {
+    background-color: #6c757d;
+}
+
+button:disabled,
+button:disabled:hover {
+    background-color: #c5ccd3;
+    color: #fff;
+    cursor: not-allowed;
+}
+
+/* ---------- Contadores da fila ---------- */
+.at-contadores {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.at-contador {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    border-radius: 6px;
+    background: #f4f6f9;
+}
+
+.at-contador .valor {
+    display: block;
+    font-size: 28px;
+    font-weight: bold;
+    color: #004a8d;
+}
+
+.at-contador.prio .valor {
+    color: #dc3545;
+}
+
+.at-contador .rotulo {
+    font-size: 13px;
+    color: #555;
+}
+
+/* ---------- Tabela da fila ---------- */
+.at-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.at-tabela th {
+    background: #004a8d;
+    color: #fff;
+    padding: 10px;
+}
+
+.at-tabela td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 600px) {
+    .at-acoes {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .at-contadores {
+        flex-direction: column;
+    }
+}

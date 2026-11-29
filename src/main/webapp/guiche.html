@@ -3,77 +3,135 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Poupatempo - Painel do Atendente</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/atendente.css">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="js/atendenteApp.js" defer></script>
 </head>
 
 <body>
-    <div id="app" class="container">
+    <div id="app" class="container" v-cloak>
         <h1>Painel do Atendente</h1>
 
-        <div v-if="!logado">
-            <h2>Identificação do Guichê (REG04-RF)</h2>
-            <form @submit.prevent="logar">
-                <label>Nome do Atendente:</label><br>
-                <input type="text" v-model="nomeAtendente" required><br>
+        <p v-if="mensagem" class="at-mensagem" :class="{ erro: houveErro }" role="status">{{ mensagem }}</p>
 
-                <label>Número do Guichê (1 a 8):</label><br>
-                <input type="number" v-model="numeroGuiche" min="1" max="8" required><br>
+        <!-- ===================== LOGIN DO GUICHÊ (REG04-RF) ===================== -->
+        <form v-if="!logado" class="at-login" @submit.prevent="entrar">
+            <h2>Identificação do Guichê</h2>
 
-                <label>Tipo de Atendimento:</label><br>
-                <select v-model="tipoAtendimento" required>
-                    <option value="1">Documentos Pessoais (IIRGD)</option>
-                    <option value="2">Trânsito e Veículos (Detran-SP)</option>
-                    <option value="3">Trabalho e Emprego (Sert / PAT)</option>
-                    <option value="4">Serviços Municipais e Concessionárias</option>
-                </select><br><br>
+            <label for="nome">Nome do Atendente:</label>
+            <input id="nome" type="text" v-model.trim="login.nomeAtendente" required>
 
-                <button type="submit">Entrar no Guichê</button>
-            </form>
-        </div>
+            <label for="guiche">Número do Guichê (1 a 8):</label>
+            <input id="guiche" type="number" v-model.number="login.numeroGuiche" min="1" max="8" required>
 
-        <div v-else>
-            <p><strong>Atendente:</strong> {{ nomeAtendente }} | <strong>Guichê:</strong> {{ numeroGuiche }}</p>
-            <hr>
-            <h2>Atendimento Atual</h2>
-            <div style="font-size: 28px; font-weight: bold; color: #004a8d; margin-bottom: 20px;">
-                {{ senhaAtual ? senhaAtual : 'Nenhuma senha chamada' }}
+            <label for="tipo">Tipo de Atendimento:</label>
+            <select id="tipo" v-model.number="login.tipoAtendimentoId" required>
+                <option :value="1">Documentos Pessoais (IIRGD)</option>
+                <option :value="2">Trânsito e Veículos (Detran-SP)</option>
+                <option :value="3">Trabalho e Emprego (Sert / PAT)</option>
+                <option :value="4">Serviços Municipais e Concessionárias</option>
+            </select>
+
+            <button type="submit" :disabled="processando">
+                {{ processando ? 'Entrando...' : 'Entrar no Guichê' }}
+            </button>
+        </form>
+
+        <!-- ===================== GUICHÊ ABERTO ===================== -->
+        <div v-else-if="estado">
+            <div class="at-cabecalho">
+                <div>
+                    <strong>Atendente:</strong> {{ estado.nomeAtendente }} &nbsp;|&nbsp;
+                    <strong>Guichê:</strong> {{ estado.numeroGuiche }} &nbsp;|&nbsp;
+                    <strong>Serviço:</strong> {{ estado.tipoAtendimento }}
+                </div>
+                <button class="at-btn-sair" @click="sair" :disabled="processando">Sair</button>
             </div>
 
-            <!-- Botão único sem escolha de prioridade, respeitando a regra RNF06 -->
-            <button @click="chamarProxima">Chamar Próxima Senha</button>
-            <button @click="iniciarAtendimento" style="background-color: #28a745;">Iniciar</button>
-            <button @click="finalizarAtendimento" style="background-color: #dc3545;">Finalizar</button>
-            <button @click="marcarAusente" style="background-color: #ffc107; color: #333;">Ausente</button>
+            <!-- Atendimento atual -->
+            <section class="at-card at-atual">
+                <h2>Atendimento Atual</h2>
+                <template v-if="senha">
+                    <div class="at-codigo">{{ senha.codigoSenha }}</div>
+                    <span class="at-badge" :class="senha.prioritaria ? 'prio' : 'normal'">
+                        {{ senha.prioritaria ? 'PRIORITÁRIA' : 'NORMAL' }}
+                    </span>
+                    <span class="at-status">{{ senha.status }}</span>
+                    <p class="at-horarios">
+                        Emitida às {{ senha.emissaoHorario }}
+                        <span v-if="senha.chamadaHorario"> · Chamada às {{ senha.chamadaHorario }}</span>
+                        <span v-if="senha.inicioHorario"> · Início às {{ senha.inicioHorario }}</span>
+                    </p>
+                </template>
+                <div v-else class="at-vazio">Nenhuma senha em atendimento</div>
+            </section>
+
+            <!-- Botões de ação: apenas gatilhos, o servidor decide (RNF06) -->
+            <div class="at-acoes">
+                <button class="at-btn-chamar" @click="executar('chamar')" :disabled="processando || !podeChamar">
+                    Chamar Próxima Senha
+                </button>
+                <button class="at-btn-iniciar" @click="executar('iniciar')" :disabled="processando || !podeIniciar">
+                    Iniciar
+                </button>
+                <button class="at-btn-finalizar" @click="executar('finalizar')"
+                    :disabled="processando || !podeFinalizar">
+                    Finalizar
+                </button>
+                <button class="at-btn-ausente" @click="executar('ausente')" :disabled="processando || !podeAusente">
+                    Ausente
+                </button>
+            </div>
+
+            <!-- Consulta da fila (RF05) -->
+            <section class="at-card">
+                <h2>Fila Aguardando</h2>
+                <div class="at-contadores">
+                    <div class="at-contador">
+                        <span class="valor">{{ estado.totalNormais }}</span>
+                        <span class="rotulo">Normais</span>
+                    </div>
+                    <div class="at-contador prio">
+                        <span class="valor">{{ estado.totalPrioritarias }}</span>
+                        <span class="rotulo">Prioritárias</span>
+                    </div>
+                    <div class="at-contador">
+                        <span class="valor">{{ estado.contadorPrio }}/2</span>
+                        <span class="rotulo">Prioritárias seguidas</span>
+                    </div>
+                </div>
+
+                <table class="at-tabela">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Senha</th>
+                            <th>Tipo</th>
+                            <th>Emissão</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-if="estado.fila.length === 0">
+                            <td colspan="4" class="at-vazio">Nenhuma senha aguardando.</td>
+                        </tr>
+                        <tr v-for="(item, i) in estado.fila" :key="item.codigoSenha">
+                            <td>{{ i + 1 }}</td>
+                            <td><strong>{{ item.codigoSenha }}</strong></td>
+                            <td>
+                                <span class="at-badge" :class="item.prioritaria ? 'prio' : 'normal'">
+                                    {{ item.prioritaria ? 'Prioritária' : 'Normal' }}
+                                </span>
+                            </td>
+                            <td>{{ item.emissaoHorario }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
         </div>
     </div>
-
-    <script>
-        const { createApp } = Vue;
-        createApp({
-            data() {
-                return {
-                    logado: false,
-                    nomeAtendente: '',
-                    numeroGuiche: 1,
-                    tipoAtendimento: 1,
-                    senhaAtual: null
-                }
-            },
-            methods: {
-                logar() {
-                    this.logado = true;
-                },
-                chamarProxima() {
-                    alert('Gatilho enviado para o Servidor Java calcular a próxima senha (RF07/RNF06).');
-                },
-                iniciarAtendimento() { },
-                finalizarAtendimento() { },
-                marcarAusente() { }
-            }
-        }).mount('#app');
-    </script>
 </body>
 
 </html>
