@@ -9,6 +9,7 @@ import java.util.List;
 import dao.GuicheDAO;
 import dao.SenhaDAO;
 import dto.AtendenteDTO.EstadoGuicheDTO;
+import dto.AtendenteDTO.GuicheItemDTO;
 import dto.AtendenteDTO.LoginDTO;
 import dto.AtendenteDTO.SenhaItemDTO;
 import model.Guiche;
@@ -31,6 +32,11 @@ public class AtendenteService {
     // -----------------------------------------------------------------
     // Login / saída (REG03-RF, REG04-RF)
     // -----------------------------------------------------------------
+
+    /** Tabela de referência exibida no login: guichê, serviço e quem está logado. */
+    public List<GuicheItemDTO> listarGuiches() throws SQLException {
+        return guicheDAO.listarComServico();
+    }
 
     /**
      * Valida os dados de login e verifica a permissão do guichê: o serviço

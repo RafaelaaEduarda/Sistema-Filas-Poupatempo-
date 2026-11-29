@@ -6,6 +6,7 @@ createApp({
             logado: false,
             login: { nomeAtendente: '', numeroGuiche: 1, tipoAtendimentoId: 1 },
             estado: null,          // resposta de GET api/atendente
+            guiches: [],           // tabela de referência do login (GET api/guiches)
             mensagem: '',
             houveErro: false,
             processando: false,    // evita cliques repetidos enquanto espera o servidor
@@ -36,6 +37,18 @@ createApp({
         mostrar(texto, erro = false) {
             this.mensagem = texto;
             this.houveErro = erro;
+        },
+
+        // ---------------- Tabela de guichês (login) ----------------
+        async carregarGuiches() {
+            try {
+                const resposta = await fetch('api/guiches');
+                const dados = await resposta.json();
+                if (!resposta.ok) throw new Error(dados.erro || 'Erro ao carregar os guichês.');
+                this.guiches = dados;
+            } catch (erro) {
+                this.mostrar(erro.message, true);
+            }
         },
 
         // ---------------- Login / saída ----------------
@@ -71,6 +84,7 @@ createApp({
                 this.logado = false;
                 this.estado = null;
                 this.mostrar(dados.mensagem);
+                await this.carregarGuiches();
             } catch (erro) {
                 this.mostrar(erro.message, true);
             } finally {
@@ -88,6 +102,7 @@ createApp({
                     this.logado = false;
                     this.estado = null;
                     this.pararAtualizacao();
+                    if (this.guiches.length === 0) await this.carregarGuiches();
                     return;
                 }
                 if (!resposta.ok) throw new Error(dados.erro || 'Erro ao consultar a fila.');
@@ -135,6 +150,7 @@ createApp({
     async mounted() {
         // Se já existe uma sessão de guichê (ex.: após F5), reabre direto
         await this.carregarEstado();
+        // (se não houver sessão, carregarEstado já carrega a tabela de guichês)
         if (this.logado) this.iniciarAtualizacao();
     },
 

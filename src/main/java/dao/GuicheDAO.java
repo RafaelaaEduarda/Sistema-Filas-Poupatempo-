@@ -5,8 +5,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
 
 import database.ConnectionFactory;
+import dto.AtendenteDTO.GuicheItemDTO;
 import model.Guiche;
 
 /**
@@ -65,6 +68,28 @@ public class GuicheDAO {
                 return rs.next() ? rs.getString("nome") : null;
             }
         }
+    }
+
+    /** Todos os guichês com o serviço de cada um e o atendente logado (tela de login). */
+    public List<GuicheItemDTO> listarComServico() throws SQLException {
+        String sql = "SELECT g.numero, g.tipo_atendimento_id, t.nome, g.atendente_nome "
+                + "FROM guiches g "
+                + "INNER JOIN tipos_atendimento t ON g.tipo_atendimento_id = t.id "
+                + "ORDER BY g.numero";
+
+        List<GuicheItemDTO> lista = new ArrayList<>();
+        try (Connection conn = ConnectionFactory.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql);
+                ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new GuicheItemDTO(
+                        rs.getInt("numero"),
+                        rs.getInt("tipo_atendimento_id"),
+                        rs.getString("nome"),
+                        rs.getString("atendente_nome")));
+            }
+        }
+        return lista;
     }
 
     /** Grava o atendente logado no guichê (REG04-RF). Nome null = guichê fechado. */

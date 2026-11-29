@@ -18,7 +18,8 @@
         <p v-if="mensagem" class="at-mensagem" :class="{ erro: houveErro }" role="status">{{ mensagem }}</p>
 
         <!-- ===================== LOGIN DO GUICHÊ (REG04-RF) ===================== -->
-        <form v-if="!logado" class="at-login" @submit.prevent="entrar">
+        <div v-if="!logado">
+        <form class="at-login" @submit.prevent="entrar">
             <h2>Identificação do Guichê</h2>
 
             <label for="nome">Nome do Atendente:</label>
@@ -39,6 +40,37 @@
                 {{ processando ? 'Entrando...' : 'Entrar no Guichê' }}
             </button>
         </form>
+
+        <!-- Tabela de referência: serviço exclusivo de cada guichê (REG03-RF) -->
+        <section class="at-card">
+            <h2>Guichês e Serviços</h2>
+            <p class="at-dica">Clique em uma linha para preencher o número do guichê.</p>
+            <table class="at-tabela">
+                <thead>
+                    <tr>
+                        <th>Guichê</th>
+                        <th>Serviço</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-if="guiches.length === 0">
+                        <td colspan="3" class="at-vazio">Carregando guichês...</td>
+                    </tr>
+                    <tr v-for="g in guiches" :key="g.numero" class="at-linha-guiche"
+                        :class="{ selecionado: g.numero === login.numeroGuiche }"
+                        @click="login.numeroGuiche = g.numero">
+                        <td><strong>{{ g.numero }}</strong></td>
+                        <td>{{ g.servico }}</td>
+                        <td>
+                            <span v-if="g.atendenteNome" class="at-ocupado">Em uso: {{ g.atendenteNome }}</span>
+                            <span v-else class="at-livre">Livre</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        </div>
 
         <!-- ===================== GUICHÊ ABERTO ===================== -->
         <div v-else-if="estado">

@@ -212,6 +212,35 @@ button:disabled:hover {
     border-bottom: 1px solid #ddd;
 }
 
+/* ---------- Tabela de guichês (login) ---------- */
+.at-dica {
+    color: #555;
+    font-size: 14px;
+    margin-top: 0;
+}
+
+.at-linha-guiche {
+    cursor: pointer;
+}
+
+.at-linha-guiche:hover {
+    background: #f4f6f9;
+}
+
+.at-linha-guiche.selecionado {
+    background: #e6f7ff;
+}
+
+.at-livre {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.at-ocupado {
+    color: #b8860b;
+    font-weight: bold;
+}
+
 /* ---------- Celular ---------- */
 @media (max-width: 600px) {
     .at-acoes {

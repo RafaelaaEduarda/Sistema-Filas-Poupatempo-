@@ -127,4 +127,35 @@ public class AtendenteDTO {
             return fila;
         }
     }
+
+    /** Linha da tabela de referência de guichês exibida no login. */
+    public static class GuicheItemDTO {
+        private int numero;
+        private int tipoAtendimentoId;
+        private String servico;
+        private String atendenteNome;  // null = guichê livre
+
+        public GuicheItemDTO(int numero, int tipoAtendimentoId, String servico, String atendenteNome) {
+            this.numero = numero;
+            this.tipoAtendimentoId = tipoAtendimentoId;
+            this.servico = servico;
+            this.atendenteNome = atendenteNome;
+        }
+
+        public int getNumero() {
+            return numero;
+        }
+
+        public int getTipoAtendimentoId() {
+            return tipoAtendimentoId;
+        }
+
+        public String getServico() {
+            return servico;
+        }
+
+        public String getAtendenteNome() {
+            return atendenteNome;
+        }
+    }
 }
