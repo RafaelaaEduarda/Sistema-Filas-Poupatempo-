@@ -2,6 +2,7 @@ package controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +14,9 @@ import jakarta.servlet.http.HttpServletResponse;
  * O guichê é lido da SESSÃO do servidor (gravada no login). A requisição
  * não leva nenhum parâmetro e o corpo é ignorado, então o atendente não
  * consegue informar guichê nem escolher senha (RNF06).
+ *
+ * A resposta já traz o estado atualizado do guichê ("estado"), para a tela
+ * não precisar fazer uma segunda requisição depois de cada botão.
  */
 public abstract class AcaoAtendenteServlet extends AtendenteBaseServlet {
 
@@ -29,7 +33,14 @@ public abstract class AcaoAtendenteServlet extends AtendenteBaseServlet {
         }
 
         try {
-            responder(resp, HttpServletResponse.SC_OK, executar(guiche));
+            Map<String, Object> resposta = new HashMap<>(executar(guiche));
+            try {
+                resposta.put("estado", service.obterEstado(guiche));
+            } catch (Exception e) {
+                // A ação já foi feita; sem "estado", a tela busca de novo sozinha
+                e.printStackTrace();
+            }
+            responder(resp, HttpServletResponse.SC_OK, resposta);
         } catch (Exception e) {
             tratarErro(resp, e);
         }

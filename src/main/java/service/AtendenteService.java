@@ -1,5 +1,6 @@
 package service;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.format.DateTimeFormatter;
@@ -8,6 +9,7 @@ import java.util.List;
 
 import dao.GuicheDAO;
 import dao.SenhaDAO;
+import database.ConnectionFactory;
 import dto.AtendenteDTO.EstadoGuicheDTO;
 import dto.AtendenteDTO.GuicheItemDTO;
 import dto.AtendenteDTO.LoginDTO;
@@ -81,31 +83,39 @@ public class AtendenteService {
     // Consulta do estado do guichê e da fila (RF05)
     // -----------------------------------------------------------------
 
+    /**
+     * Estado do guichê + fila. Usa UMA conexão para as 5 consultas: abrir
+     * conexão com o banco remoto é a parte mais lenta de cada requisição.
+     */
     public EstadoGuicheDTO obterEstado(int numeroGuiche) throws SQLException {
-        Guiche guiche = guicheDAO.buscarPorNumero(numeroGuiche);
-        String servico = guicheDAO.buscarNomeServico(numeroGuiche);
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            Guiche guiche = guicheDAO.buscarPorNumero(conn, numeroGuiche);
+            int tipo = guiche.getTipoAtendimentoId();
 
-        Senha ativa = senhaDAO.buscarSenhaAtivaDoGuiche(numeroGuiche);
-        List<Senha> aguardando = senhaDAO.listarAguardando(guiche.getTipoAtendimentoId());
+            String servico = guicheDAO.buscarNomeServico(conn, numeroGuiche);
+            Senha ativa = senhaDAO.buscarSenhaAtivaDoGuiche(conn, numeroGuiche);
+            List<Senha> aguardando = senhaDAO.listarAguardando(conn, tipo);
+            int seguidas = senhaDAO.contarPrioritariasSeguidas(conn, tipo);
 
-        int prioritarias = 0;
-        List<SenhaItemDTO> fila = new ArrayList<>();
-        for (Senha s : aguardando) {
-            if (s.isPrioritaria()) {
-                prioritarias++;
+            int prioritarias = 0;
+            List<SenhaItemDTO> fila = new ArrayList<>();
+            for (Senha s : aguardando) {
+                if (s.isPrioritaria()) {
+                    prioritarias++;
+                }
+                fila.add(paraDTO(s));
             }
-            fila.add(paraDTO(s));
-        }
 
-        return new EstadoGuicheDTO(
-                guiche.getNumero(),
-                guiche.getAtendenteNome(),
-                servico,
-                guiche.getContadorPrio(),
-                ativa == null ? null : paraDTO(ativa),
-                aguardando.size() - prioritarias,
-                prioritarias,
-                fila);
+            return new EstadoGuicheDTO(
+                    guiche.getNumero(),
+                    guiche.getAtendenteNome(),
+                    servico,
+                    seguidas,
+                    ativa == null ? null : paraDTO(ativa),
+                    aguardando.size() - prioritarias,
+                    prioritarias,
+                    fila);
+        }
     }
 
     // -----------------------------------------------------------------
@@ -141,21 +151,23 @@ public class AtendenteService {
      * @return o código da senha alterada
      */
     private String mudarStatus(int numeroGuiche, StatusSenha novo) throws SQLException {
-        Senha senha = senhaDAO.buscarSenhaAtivaDoGuiche(numeroGuiche);
-        if (senha == null) {
-            throw new IllegalStateException("Não há senha em andamento neste guichê.");
-        }
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            Senha senha = senhaDAO.buscarSenhaAtivaDoGuiche(conn, numeroGuiche);
+            if (senha == null) {
+                throw new IllegalStateException("Não há senha em andamento neste guichê.");
+            }
 
-        StatusSenha atual = StatusSenha.doBanco(senha.getStatus());
-        if (!atual.podeIrPara(novo)) {
-            throw new IllegalStateException("A senha " + senha.getCodigoSenha() + " está "
-                    + atual.getValorBanco() + " e não pode passar para " + novo.getValorBanco() + ".");
-        }
+            StatusSenha atual = StatusSenha.doBanco(senha.getStatus());
+            if (!atual.podeIrPara(novo)) {
+                throw new IllegalStateException("A senha " + senha.getCodigoSenha() + " está "
+                        + atual.getValorBanco() + " e não pode passar para " + novo.getValorBanco() + ".");
+            }
 
-        if (!senhaDAO.atualizarStatus(senha.getId(), atual, novo)) {
-            throw new IllegalStateException("A senha mudou de estado. Atualize a tela e tente novamente.");
+            if (!senhaDAO.atualizarStatus(conn, senha.getId(), atual, novo)) {
+                throw new IllegalStateException("A senha mudou de estado. Atualize a tela e tente novamente.");
+            }
+            return senha.getCodigoSenha();
         }
-        return senha.getCodigoSenha();
     }
 
     // -----------------------------------------------------------------

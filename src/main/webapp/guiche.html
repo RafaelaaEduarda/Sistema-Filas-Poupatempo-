@@ -12,14 +12,20 @@
 </head>
 
 <body>
-    <div id="app" class="container" v-cloak>
-        <h1>Painel do Atendente</h1>
+    <!-- Barra superior -->
+    <header class="pt-topo">
+        <div class="pt-topo-conteudo">
+            <span class="pt-topo-titulo">Painel do Atendente</span>
+        </div>
+    </header>
 
-        <p v-if="mensagem" class="at-mensagem" :class="{ erro: houveErro }" role="status">{{ mensagem }}</p>
+    <div id="app" class="container" v-cloak>
+
+        <p v-if="mensagem" class="pt-mensagem" :class="{ erro: houveErro }" role="status">{{ mensagem }}</p>
 
         <!-- ===================== LOGIN DO GUICHÊ (REG04-RF) ===================== -->
         <div v-if="!logado">
-        <form class="at-login" @submit.prevent="entrar">
+        <form class="pt-card at-login" @submit.prevent="entrar">
             <h2>Identificação do Guichê</h2>
 
             <label for="nome">Nome do Atendente:</label>
@@ -42,10 +48,10 @@
         </form>
 
         <!-- Tabela de referência: serviço exclusivo de cada guichê (REG03-RF) -->
-        <section class="at-card">
+        <section class="pt-card">
             <h2>Guichês e Serviços</h2>
-            <p class="at-dica">Clique em uma linha para preencher o número do guichê.</p>
-            <table class="at-tabela">
+            <p class="at-dica">Clique em uma linha para preencher o guichê e o tipo de atendimento.</p>
+            <table class="pt-tabela">
                 <thead>
                     <tr>
                         <th>Guichê</th>
@@ -55,11 +61,11 @@
                 </thead>
                 <tbody>
                     <tr v-if="guiches.length === 0">
-                        <td colspan="3" class="at-vazio">Carregando guichês...</td>
+                        <td colspan="3" class="pt-vazio">Carregando guichês...</td>
                     </tr>
                     <tr v-for="g in guiches" :key="g.numero" class="at-linha-guiche"
                         :class="{ selecionado: g.numero === login.numeroGuiche }"
-                        @click="login.numeroGuiche = g.numero">
+                        @click="selecionarGuiche(g)">
                         <td><strong>{{ g.numero }}</strong></td>
                         <td>{{ g.servico }}</td>
                         <td>
@@ -84,21 +90,21 @@
             </div>
 
             <!-- Atendimento atual -->
-            <section class="at-card at-atual">
+            <section class="pt-card at-atual">
                 <h2>Atendimento Atual</h2>
                 <template v-if="senha">
                     <div class="at-codigo">{{ senha.codigoSenha }}</div>
-                    <span class="at-badge" :class="senha.prioritaria ? 'prio' : 'normal'">
+                    <span class="pt-badge" :class="senha.prioritaria ? 'prio' : 'normal'">
                         {{ senha.prioritaria ? 'PRIORITÁRIA' : 'NORMAL' }}
                     </span>
-                    <span class="at-status">{{ senha.status }}</span>
+                    <span class="at-status" :class="senha.status === 'CHAMADA' ? 'chamada' : 'atendimento'">{{ senha.status }}</span>
                     <p class="at-horarios">
                         Emitida às {{ senha.emissaoHorario }}
                         <span v-if="senha.chamadaHorario"> · Chamada às {{ senha.chamadaHorario }}</span>
                         <span v-if="senha.inicioHorario"> · Início às {{ senha.inicioHorario }}</span>
                     </p>
                 </template>
-                <div v-else class="at-vazio">Nenhuma senha em atendimento</div>
+                <div v-else class="pt-vazio">Nenhuma senha em atendimento</div>
             </section>
 
             <!-- Botões de ação: apenas gatilhos, o servidor decide (RNF06) -->
@@ -119,7 +125,7 @@
             </div>
 
             <!-- Consulta da fila (RF05) -->
-            <section class="at-card">
+            <section class="pt-card">
                 <h2>Fila Aguardando</h2>
                 <div class="at-contadores">
                     <div class="at-contador">
@@ -132,11 +138,11 @@
                     </div>
                     <div class="at-contador">
                         <span class="valor">{{ estado.contadorPrio }}/2</span>
-                        <span class="rotulo">Prioritárias seguidas</span>
+                        <span class="rotulo">Prioritárias seguidas no serviço</span>
                     </div>
                 </div>
 
-                <table class="at-tabela">
+                <table class="pt-tabela">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -147,13 +153,13 @@
                     </thead>
                     <tbody>
                         <tr v-if="estado.fila.length === 0">
-                            <td colspan="4" class="at-vazio">Nenhuma senha aguardando.</td>
+                            <td colspan="4" class="pt-vazio">Nenhuma senha aguardando.</td>
                         </tr>
                         <tr v-for="(item, i) in estado.fila" :key="item.codigoSenha">
                             <td>{{ i + 1 }}</td>
                             <td><strong>{{ item.codigoSenha }}</strong></td>
                             <td>
-                                <span class="at-badge" :class="item.prioritaria ? 'prio' : 'normal'">
+                                <span class="pt-badge" :class="item.prioritaria ? 'prio' : 'normal'">
                                     {{ item.prioritaria ? 'Prioritária' : 'Normal' }}
                                 </span>
                             </td>

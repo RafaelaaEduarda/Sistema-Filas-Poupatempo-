@@ -37,8 +37,10 @@ public class AtendenteServlet extends AtendenteBaseServlet {
             sessao.setAttribute(SESSAO_GUICHE, guiche.getNumero());
             sessao.setAttribute(SESSAO_ATENDENTE, guiche.getAtendenteNome());
 
-            responder(resp, HttpServletResponse.SC_OK,
-                    Map.of("mensagem", "Guichê " + guiche.getNumero() + " aberto."));
+            // Já devolve o estado do guichê, evitando uma segunda requisição
+            responder(resp, HttpServletResponse.SC_OK, Map.of(
+                    "mensagem", "Guichê " + guiche.getNumero() + " aberto.",
+                    "estado", service.obterEstado(guiche.getNumero())));
 
         } catch (JsonParseException e) {
             responder(resp, HttpServletResponse.SC_BAD_REQUEST, Map.of("erro", "JSON inválido."));
