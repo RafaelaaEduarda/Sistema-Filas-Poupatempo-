@@ -66,6 +66,10 @@ public class FilaService {
     /**
      * Chama a próxima senha para o guichê informado.
      *
+     * A conexão da transação só é pega do pool DEPOIS de obter a trava Java:
+     * assim, um guichê que está esperando a vez não fica segurando uma
+     * conexão do pool parada.
+     *
      * @return a senha chamada, ou null se não houver ninguém aguardando.
      * @throws IllegalStateException se o guichê ainda tem uma senha em andamento.
      */
@@ -79,9 +83,10 @@ public class FilaService {
         ReentrantLock trava = TRAVAS_POR_TIPO.computeIfAbsent(
                 guiche.getTipoAtendimentoId(), id -> new ReentrantLock());
         trava.lock();
-        try {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            // A mesma conexão serve para todas as tentativas
             for (int tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-                Senha chamada = tentarChamar(numeroGuiche);
+                Senha chamada = tentarChamar(conn, numeroGuiche);
                 if (chamada != SENHA_ROUBADA) {
                     return chamada;
                 }
@@ -96,54 +101,52 @@ public class FilaService {
     private static final Senha SENHA_ROUBADA = new Senha();
 
     /** Uma tentativa completa dentro de UMA transação do banco. */
-    private Senha tentarChamar(int numeroGuiche) throws SQLException {
-        try (Connection conn = ConnectionFactory.getConnection()) {
-            conn.setAutoCommit(false); // abre a transação
-            try {
-                // 2ª trava: banco. Bloqueia a linha do guichê (FOR UPDATE)
-                Guiche guiche = guicheDAO.buscarParaAtualizacao(conn, numeroGuiche);
-                int tipo = guiche.getTipoAtendimentoId();
+    private Senha tentarChamar(Connection conn, int numeroGuiche) throws SQLException {
+        conn.setAutoCommit(false); // abre a transação
+        try {
+            // 2ª trava: banco. Bloqueia a linha do guichê (FOR UPDATE)
+            Guiche guiche = guicheDAO.buscarParaAtualizacao(conn, numeroGuiche);
+            int tipo = guiche.getTipoAtendimentoId();
 
-                // ... e a linha do serviço: chamadas do mesmo serviço, de
-                // qualquer guichê, passam uma de cada vez também no banco
-                senhaDAO.bloquearServico(conn, tipo);
+            // ... e a linha do serviço: chamadas do mesmo serviço, de
+            // qualquer guichê, passam uma de cada vez também no banco
+            senhaDAO.bloquearServico(conn, tipo);
 
-                Senha emAndamento = senhaDAO.buscarSenhaAtivaDoGuiche(conn, numeroGuiche);
-                if (emAndamento != null) {
-                    throw new IllegalStateException("Finalize ou marque como ausente a senha "
-                            + emAndamento.getCodigoSenha() + " antes de chamar a próxima.");
-                }
-
-                // Prioritárias seguidas do SERVIÇO, pelo histórico de chamadas
-                int seguidas = senhaDAO.contarPrioritariasSeguidas(conn, tipo);
-
-                // Bloqueia (FOR UPDATE) a primeira senha de cada fila do serviço
-                Senha prio = senhaDAO.buscarProximaAguardando(conn, tipo, true);
-                Senha normal = senhaDAO.buscarProximaAguardando(conn, tipo, false);
-
-                Escolha escolha = decidirProxima(seguidas, prio != null, normal != null);
-                if (escolha == Escolha.NENHUMA) {
-                    conn.rollback();
-                    return null;
-                }
-
-                Senha escolhida = (escolha == Escolha.PRIORITARIA) ? prio : normal;
-
-                // 3ª trava: UPDATE condicional (só muda se ainda estiver AGUARDANDO)
-                if (!senhaDAO.marcarComoChamada(conn, escolhida.getId(), numeroGuiche)) {
-                    conn.rollback();
-                    return SENHA_ROUBADA;
-                }
-
-                conn.commit(); // grava e libera as travas do banco
-                escolhida.setStatus("CHAMADA");
-                escolhida.setGuicheNumero(numeroGuiche);
-                return escolhida;
-
-            } catch (SQLException | RuntimeException e) {
-                conn.rollback();
-                throw e;
+            Senha emAndamento = senhaDAO.buscarSenhaAtivaDoGuiche(conn, numeroGuiche);
+            if (emAndamento != null) {
+                throw new IllegalStateException("Finalize ou marque como ausente a senha "
+                        + emAndamento.getCodigoSenha() + " antes de chamar a próxima.");
             }
+
+            // Prioritárias seguidas do SERVIÇO, pelo histórico de chamadas
+            int seguidas = senhaDAO.contarPrioritariasSeguidas(conn, tipo);
+
+            // Bloqueia (FOR UPDATE) a primeira senha de cada fila do serviço
+            Senha prio = senhaDAO.buscarProximaAguardando(conn, tipo, true);
+            Senha normal = senhaDAO.buscarProximaAguardando(conn, tipo, false);
+
+            Escolha escolha = decidirProxima(seguidas, prio != null, normal != null);
+            if (escolha == Escolha.NENHUMA) {
+                conn.rollback();
+                return null;
+            }
+
+            Senha escolhida = (escolha == Escolha.PRIORITARIA) ? prio : normal;
+
+            // 3ª trava: UPDATE condicional (só muda se ainda estiver AGUARDANDO)
+            if (!senhaDAO.marcarComoChamada(conn, escolhida.getId(), numeroGuiche)) {
+                conn.rollback();
+                return SENHA_ROUBADA;
+            }
+
+            conn.commit(); // grava e libera as travas do banco
+            escolhida.setStatus("CHAMADA");
+            escolhida.setGuicheNumero(numeroGuiche);
+            return escolhida;
+
+        } catch (SQLException | RuntimeException e) {
+            conn.rollback();
+            throw e;
         }
     }
 }

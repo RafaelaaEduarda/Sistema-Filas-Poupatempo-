@@ -122,6 +122,13 @@ public class SenhaDAO {
      * esperado (RNF07). Retorna false se nada foi alterado.
      */
     public boolean atualizarStatus(int senhaId, StatusSenha atual, StatusSenha novo) throws SQLException {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            return atualizarStatus(conn, senhaId, atual, novo);
+        }
+    }
+
+    public boolean atualizarStatus(Connection conn, int senhaId, StatusSenha atual, StatusSenha novo)
+            throws SQLException {
         String colunaHorario;
         switch (novo) {
             case EM_ATENDIMENTO:
@@ -138,8 +145,7 @@ public class SenhaDAO {
         String sql = "UPDATE senhas SET status = ?, " + colunaHorario + " = NOW() "
                 + "WHERE id = ? AND status = ?";
 
-        try (Connection conn = ConnectionFactory.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, novo.getValorBanco());
             stmt.setInt(2, senhaId);
             stmt.setString(3, atual.getValorBanco());
@@ -198,13 +204,18 @@ public class SenhaDAO {
 
     /** Senhas AGUARDANDO de um serviço, na ordem de emissão (RF05). */
     public List<Senha> listarAguardando(int tipoAtendimentoId) throws SQLException {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            return listarAguardando(conn, tipoAtendimentoId);
+        }
+    }
+
+    public List<Senha> listarAguardando(Connection conn, int tipoAtendimentoId) throws SQLException {
         String sql = "SELECT " + COLUNAS + " FROM senhas "
                 + "WHERE tipo_atendimento_id = ? AND status = 'AGUARDANDO' "
                 + "ORDER BY emissao_horario, id";
 
         List<Senha> lista = new ArrayList<>();
-        try (Connection conn = ConnectionFactory.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, tipoAtendimentoId);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {

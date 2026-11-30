@@ -70,7 +70,13 @@ createApp({
                 if (!resposta.ok) throw new Error(dados.erro || 'Erro ao entrar no guichê.');
 
                 this.mostrar(dados.mensagem);
-                await this.carregarEstado();
+                // O servidor já devolve o estado do guichê junto com o login
+                if (dados.estado) {
+                    this.estado = dados.estado;
+                    this.logado = true;
+                } else {
+                    await this.carregarEstado();
+                }
                 this.iniciarAtualizacao();
             } catch (erro) {
                 this.mostrar(erro.message, true);
@@ -136,18 +142,26 @@ createApp({
         // acao: 'chamar' | 'iniciar' | 'finalizar' | 'ausente'
         // A requisição NÃO envia dados: o servidor sabe o guichê pela sessão
         // e decide sozinho qual senha chamar (RNF06).
+        // A resposta já traz o estado atualizado ("estado"), então a tela se
+        // atualiza sem uma segunda requisição.
         async executar(acao) {
             this.processando = true;
+            let precisaRecarregar = true;
             try {
                 const resposta = await fetch('api/atendente/' + acao, { method: 'POST' });
                 const dados = await resposta.json();
                 if (!resposta.ok) throw new Error(dados.erro || 'Erro ao executar a ação.');
 
                 this.mostrar(dados.mensagem);
+                if (dados.estado) {
+                    this.estado = dados.estado;
+                    precisaRecarregar = false;
+                }
             } catch (erro) {
                 this.mostrar(erro.message, true);
             } finally {
-                await this.carregarEstado();
+                // Só consulta de novo se a resposta não trouxe o estado (ex.: erro)
+                if (precisaRecarregar) await this.carregarEstado();
                 this.processando = false;
             }
         }

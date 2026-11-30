@@ -26,6 +26,11 @@ public class GuicheDAO {
         }
     }
 
+    /** Mesma busca, usando uma conexão já aberta pelo Service. */
+    public Guiche buscarPorNumero(Connection conn, int numero) throws SQLException {
+        return buscar(conn, numero, false);
+    }
+
     /**
      * Busca o guichê e BLOQUEIA a linha (SELECT ... FOR UPDATE) até o fim da
      * transação. Impede que dois cliques do mesmo guichê processem a chamada
@@ -57,12 +62,17 @@ public class GuicheDAO {
 
     /** Nome do serviço exclusivo do guichê (JOIN com tipos_atendimento). */
     public String buscarNomeServico(int numeroGuiche) throws SQLException {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            return buscarNomeServico(conn, numeroGuiche);
+        }
+    }
+
+    public String buscarNomeServico(Connection conn, int numeroGuiche) throws SQLException {
         String sql = "SELECT t.nome FROM guiches g "
                 + "INNER JOIN tipos_atendimento t ON g.tipo_atendimento_id = t.id "
                 + "WHERE g.numero = ?";
 
-        try (Connection conn = ConnectionFactory.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, numeroGuiche);
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next() ? rs.getString("nome") : null;
