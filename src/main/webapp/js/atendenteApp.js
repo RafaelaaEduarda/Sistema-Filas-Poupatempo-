@@ -51,6 +51,12 @@ createApp({
             }
         },
 
+        // Clique numa linha da tabela: preenche o guichê E o serviço dele
+        selecionarGuiche(g) {
+            this.login.numeroGuiche = g.numero;
+            this.login.tipoAtendimentoId = g.tipoAtendimentoId;
+        },
+
         // ---------------- Login / saída ----------------
         async entrar() {
             this.processando = true;

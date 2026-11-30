@@ -1,46 +1,203 @@
+/* =====================================================================
+   Tema visual comum das três interfaces (Emissão, Atendente, Painel)
+   Paleta inspirada no Poupatempo / Governo de SP: vermelho
+   institucional, grafite, branco e cinzas claros.
+   Para ajustar as cores do sistema inteiro, mude só as variáveis.
+   ===================================================================== */
+
+:root {
+    --pt-vermelho: #d4111e;
+    --pt-vermelho-escuro: #a10d17;
+    --pt-vermelho-claro: #fdecee;
+    --pt-grafite: #2b2b2b;
+    --pt-grafite-medio: #4a4a4a;
+    --pt-cinza-fundo: #f0f0f0;
+    --pt-cinza-borda: #dedede;
+    --pt-cinza-texto: #666;
+    --pt-branco: #fff;
+    --pt-verde: #1f8a3b;
+    --pt-verde-escuro: #176b2d;
+    --pt-amarelo: #f2b705;
+    --pt-amarelo-escuro: #d19d00;
+}
+
+[v-cloak] {
+    display: none;
+}
+
+/* ---------- Página ---------- */
 body {
     font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
+    background-color: var(--pt-cinza-fundo);
+    color: var(--pt-grafite);
     margin: 0;
-    padding: 20px;
-    color: #333;
+    padding: 0;
 }
 
 .container {
-    max-width: 800px;
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 24px;
+}
+
+/* ---------- Barra superior ---------- */
+.pt-topo {
+    background: var(--pt-grafite);
+    border-bottom: 5px solid var(--pt-vermelho);
+}
+
+.pt-topo-conteudo {
+    max-width: 960px;
     margin: 0 auto;
-    background: #fff;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    padding: 16px 24px;
 }
 
-h1,
+.pt-topo-titulo {
+    color: var(--pt-branco);
+    font-size: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* ---------- Títulos ---------- */
 h2 {
-    color: #004a8d;
+    color: var(--pt-grafite);
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--pt-vermelho);
+    display: inline-block;
 }
 
-button {
-    background-color: #004a8d;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    font-size: 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-right: 5px;
+/* ---------- Cartões ---------- */
+.pt-card {
+    margin-top: 20px;
+    padding: 24px;
+    background: var(--pt-branco);
+    border: 1px solid var(--pt-cinza-borda);
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
-button:hover {
-    background-color: #003366;
+/* ---------- Formulários ---------- */
+label {
+    font-weight: bold;
+    font-size: 14px;
+    color: var(--pt-grafite-medio);
 }
 
 input,
 select {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 420px;
     padding: 8px;
     font-size: 14px;
-    width: 100%;
-    max-width: 400px;
     margin-top: 5px;
     margin-bottom: 15px;
+    background: var(--pt-branco);
+    border: 1px solid var(--pt-cinza-borda);
+    border-radius: 4px;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--pt-vermelho);
+    outline-offset: 1px;
+}
+
+/* ---------- Botões ---------- */
+button {
+    background-color: var(--pt-vermelho);
+    color: var(--pt-branco);
+    border: none;
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+button:hover {
+    background-color: var(--pt-vermelho-escuro);
+}
+
+button:disabled,
+button:disabled:hover {
+    background-color: #c9c9c9;
+    color: var(--pt-branco);
+    border-color: #c9c9c9;
+    cursor: not-allowed;
+}
+
+/* ---------- Mensagens ---------- */
+.pt-mensagem {
+    padding: 12px 16px;
+    border-radius: 4px;
+    border-left: 5px solid var(--pt-verde);
+    background: #e8f5ec;
+    color: var(--pt-verde-escuro);
+    font-weight: bold;
+}
+
+.pt-mensagem.erro {
+    border-left-color: var(--pt-vermelho);
+    background: var(--pt-vermelho-claro);
+    color: var(--pt-vermelho-escuro);
+}
+
+/* ---------- Etiquetas normal / prioritária ---------- */
+.pt-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    color: var(--pt-branco);
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.pt-badge.normal {
+    background: var(--pt-grafite-medio);
+}
+
+.pt-badge.prio {
+    background: var(--pt-vermelho);
+}
+
+/* ---------- Tabelas ---------- */
+.pt-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.pt-tabela th {
+    background: var(--pt-grafite);
+    color: var(--pt-branco);
+    padding: 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pt-tabela td {
+    padding: 10px;
+    border-bottom: 1px solid var(--pt-cinza-borda);
+}
+
+.pt-tabela tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+.pt-vazio {
+    color: var(--pt-cinza-texto);
+    font-size: 18px;
+    text-align: center;
+    padding: 10px;
 }

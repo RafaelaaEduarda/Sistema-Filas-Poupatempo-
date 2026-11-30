@@ -12,12 +12,19 @@
 </head>
 
 <body>
-    <main id="app" class="container">
-        <h1>Emissão de Senha - Poupatempo</h1>
+    <!-- Barra superior -->
+    <header class="pt-topo">
+        <div class="pt-topo-conteudo">
+            <span class="pt-topo-titulo">Emissão de Senha</span>
+        </div>
+    </header>
 
-        <p v-if="erro" role="alert">{{ erro }}</p>
+    <main id="app" class="container" v-cloak>
+        <p v-if="erro" class="pt-mensagem erro" role="alert">{{ erro }}</p>
 
-        <form @submit.prevent="emitirSenha">
+        <form class="pt-card" @submit.prevent="emitirSenha">
+            <h2>Escolha o Atendimento</h2>
+
             <label for="tipo">Selecione o serviço:</label>
             <select id="tipo" v-model="tipoSelecionado" required :disabled="carregandoTipos">
                 <option disabled value="">Escolha um serviço</option>
@@ -26,7 +33,7 @@
                 </option>
             </select>
 
-            <label>
+            <label class="em-check">
                 <input type="checkbox" v-model="prioritaria">
                 Atendimento prioritário
             </label>
@@ -36,17 +43,36 @@
             </button>
         </form>
 
-        <section v-if="senhaGerada" aria-live="polite">
-            <h2>Senha emitida</h2>
-            <p><strong>Código:</strong> {{ senhaGerada.codigo }}</p>
-            <p><strong>Serviço:</strong> {{ senhaGerada.tipoAtendimento }}</p>
-            <p><strong>Prioridade:</strong> {{ senhaGerada.prioritaria ? 'Prioritária' : 'Normal' }}</p>
-            <p><strong>Emitida em:</strong> {{ senhaGerada.horario }}</p>
-            <p><strong>Status:</strong> {{ senhaGerada.status }}</p>
-            <p><strong>Pessoas à frente nesta fila:</strong> {{ senhaGerada.pessoasNaFrente }}</p>
-            <p>
-                <strong>Tempo estimado de espera:</strong> {{ senhaGerada.tempoEstimadoMinutos }} min
-            </p>
+        <section v-if="senhaGerada" class="pt-card em-senha" aria-live="polite">
+            <h2>Senha Emitida</h2>
+
+            <div class="em-codigo">{{ senhaGerada.codigo }}</div>
+            <span class="pt-badge" :class="senhaGerada.prioritaria ? 'prio' : 'normal'">
+                {{ senhaGerada.prioritaria ? 'Prioritária' : 'Normal' }}
+            </span>
+
+            <dl class="em-dados">
+                <div>
+                    <dt>Serviço</dt>
+                    <dd>{{ senhaGerada.tipoAtendimento }}</dd>
+                </div>
+                <div>
+                    <dt>Emitida em</dt>
+                    <dd>{{ senhaGerada.horario }}</dd>
+                </div>
+                <div>
+                    <dt>Status</dt>
+                    <dd>{{ senhaGerada.status }}</dd>
+                </div>
+                <div>
+                    <dt>Pessoas à frente nesta fila</dt>
+                    <dd>{{ senhaGerada.pessoasNaFrente }}</dd>
+                </div>
+                <div>
+                    <dt>Tempo estimado de espera</dt>
+                    <dd>{{ senhaGerada.tempoEstimadoMinutos }} min</dd>
+                </div>
+            </dl>
         </section>
     </main>
 </body>

@@ -1,71 +1,83 @@
 /* =====================================================================
-   Estilos da interface do Atendente (guiche.html)
-   Complementa o style.css comum; classes com prefixo "at-"
+   Estilos específicos da interface do Atendente (guiche.html)
+   O tema comum (cores, barra superior, cartões, tabelas, botões)
+   está em style.css. Aqui ficam só as classes com prefixo "at-".
    ===================================================================== */
-
-[v-cloak] {
-    display: none;
-}
-
-/* ---------- Mensagens ---------- */
-.at-mensagem {
-    padding: 10px 14px;
-    border-radius: 4px;
-    background: #d4edda;
-    color: #155724;
-    font-weight: bold;
-}
-
-.at-mensagem.erro {
-    background: #f8d7da;
-    color: #721c24;
-}
 
 /* ---------- Login ---------- */
 .at-login label {
-    font-weight: bold;
-}
-
-.at-login input,
-.at-login select {
     display: block;
 }
 
-/* ---------- Cabeçalho do guichê ---------- */
+.at-dica {
+    color: var(--pt-cinza-texto);
+    font-size: 14px;
+    margin-top: 0;
+}
+
+/* ---------- Tabela de guichês (login) ---------- */
+.at-linha-guiche {
+    cursor: pointer;
+}
+
+.pt-tabela tbody tr.at-linha-guiche:hover {
+    background: var(--pt-vermelho-claro);
+}
+
+.pt-tabela tbody tr.at-linha-guiche.selecionado {
+    background: var(--pt-vermelho-claro);
+    box-shadow: inset 4px 0 0 var(--pt-vermelho);
+}
+
+.at-livre {
+    color: var(--pt-verde);
+    font-weight: bold;
+}
+
+.at-ocupado {
+    color: var(--pt-cinza-texto);
+    font-weight: bold;
+}
+
+/* ---------- Cabeçalho do guichê aberto ---------- */
 .at-cabecalho {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #ddd;
+    padding: 14px 20px;
+    background: var(--pt-branco);
+    border: 1px solid var(--pt-cinza-borda);
+    border-left: 5px solid var(--pt-vermelho);
+    border-radius: 6px;
 }
 
-/* ---------- Cartões ---------- */
-.at-card {
-    margin-top: 20px;
-    padding: 20px;
-    border: 1px solid #dde3ea;
-    border-radius: 8px;
+.at-btn-sair {
+    background-color: var(--pt-branco);
+    color: var(--pt-grafite);
+    border: 1px solid var(--pt-grafite);
+    padding: 8px 20px;
 }
 
-.at-card h2 {
-    margin-top: 0;
+.at-btn-sair:hover {
+    background-color: var(--pt-grafite);
+    color: var(--pt-branco);
 }
 
+/* ---------- Atendimento atual ---------- */
 .at-atual {
     text-align: center;
-    background: #e6f7ff;
-    border: 2px solid #004a8d;
+    border-top: 5px solid var(--pt-vermelho);
 }
 
 .at-codigo {
-    font-size: 48px;
+    font-size: 64px;
     font-weight: bold;
-    color: #004a8d;
-    letter-spacing: 2px;
-    margin-bottom: 8px;
+    color: var(--pt-vermelho);
+    letter-spacing: 3px;
+    line-height: 1.1;
+    margin: 8px 0 12px;
 }
 
 .at-status {
@@ -73,181 +85,117 @@
     margin-left: 8px;
     padding: 4px 12px;
     border-radius: 12px;
-    background: #6c757d;
-    color: #fff;
+    color: var(--pt-branco);
     font-size: 13px;
     font-weight: bold;
+    background: var(--pt-grafite-medio);
+}
+
+.at-status.chamada {
+    background: var(--pt-amarelo);
+    color: var(--pt-grafite);
+}
+
+.at-status.atendimento {
+    background: var(--pt-verde);
 }
 
 .at-horarios {
-    color: #555;
+    color: var(--pt-cinza-texto);
     margin-bottom: 0;
-}
-
-.at-vazio {
-    color: #777;
-    font-size: 18px;
-    text-align: center;
-    padding: 10px;
-}
-
-/* ---------- Etiquetas normal / prioritária ---------- */
-.at-badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 12px;
-    color: #fff;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.at-badge.normal {
-    background: #004a8d;
-}
-
-.at-badge.prio {
-    background: #dc3545;
 }
 
 /* ---------- Botões de ação ---------- */
 .at-acoes {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 10px;
     margin-top: 20px;
 }
 
 .at-acoes button {
-    margin: 0;
-    padding: 14px 10px;
-    font-weight: bold;
-}
-
-.at-btn-chamar {
-    background-color: #004a8d;
+    padding: 16px 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .at-btn-iniciar {
-    background-color: #28a745;
+    background-color: var(--pt-verde);
 }
 
 .at-btn-iniciar:hover {
-    background-color: #1e7e34;
+    background-color: var(--pt-verde-escuro);
 }
 
 .at-btn-finalizar {
-    background-color: #dc3545;
+    background-color: var(--pt-grafite);
 }
 
 .at-btn-finalizar:hover {
-    background-color: #a71d2a;
+    background-color: #000;
 }
 
 .at-btn-ausente {
-    background-color: #ffc107;
-    color: #333;
+    background-color: var(--pt-amarelo);
+    color: var(--pt-grafite);
 }
 
 .at-btn-ausente:hover {
-    background-color: #d39e00;
-}
-
-.at-btn-sair {
-    background-color: #6c757d;
-}
-
-button:disabled,
-button:disabled:hover {
-    background-color: #c5ccd3;
-    color: #fff;
-    cursor: not-allowed;
+    background-color: var(--pt-amarelo-escuro);
 }
 
 /* ---------- Contadores da fila ---------- */
 .at-contadores {
     display: flex;
     gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
 
 .at-contador {
     flex: 1;
     text-align: center;
-    padding: 12px;
+    padding: 14px;
     border-radius: 6px;
-    background: #f4f6f9;
+    background: var(--pt-cinza-fundo);
+    border-top: 4px solid var(--pt-grafite-medio);
+}
+
+.at-contador.prio {
+    border-top-color: var(--pt-vermelho);
 }
 
 .at-contador .valor {
     display: block;
-    font-size: 28px;
+    font-size: 30px;
     font-weight: bold;
-    color: #004a8d;
+    color: var(--pt-grafite);
 }
 
 .at-contador.prio .valor {
-    color: #dc3545;
+    color: var(--pt-vermelho);
 }
 
 .at-contador .rotulo {
     font-size: 13px;
-    color: #555;
-}
-
-/* ---------- Tabela da fila ---------- */
-.at-tabela {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: center;
-}
-
-.at-tabela th {
-    background: #004a8d;
-    color: #fff;
-    padding: 10px;
-}
-
-.at-tabela td {
-    padding: 10px;
-    border-bottom: 1px solid #ddd;
-}
-
-/* ---------- Tabela de guichês (login) ---------- */
-.at-dica {
-    color: #555;
-    font-size: 14px;
-    margin-top: 0;
-}
-
-.at-linha-guiche {
-    cursor: pointer;
-}
-
-.at-linha-guiche:hover {
-    background: #f4f6f9;
-}
-
-.at-linha-guiche.selecionado {
-    background: #e6f7ff;
-}
-
-.at-livre {
-    color: #28a745;
-    font-weight: bold;
-}
-
-.at-ocupado {
-    color: #b8860b;
-    font-weight: bold;
+    color: var(--pt-cinza-texto);
+    text-transform: uppercase;
 }
 
 /* ---------- Celular ---------- */
 @media (max-width: 600px) {
     .at-acoes {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .at-btn-chamar {
+        grid-column: 1 / -1;
     }
 
     .at-contadores {
         flex-direction: column;
+    }
+
+    .at-codigo {
+        font-size: 48px;
     }
 }
