@@ -11,66 +11,69 @@
 </head>
 
 <body>
-    <!-- Barra superior -->
-    <header class="pt-topo pn-topo">
-        <div class="pt-topo-conteudo">
-            <span class="pt-topo-titulo">Painel de Chamadas</span>
-        </div>
-    </header>
+    <div id="app">
+        <!-- Barra superior -->
+        <header class="pt-topo pn-topo">
+            <div class="pt-topo-conteudo">
+                <span class="pt-topo-titulo">Painel de Chamadas   </span>
+                <span style="font-size: 18px; color: #fff; font-weight: normal; margin-right: 20px;">{{ dataAtual }}</span>
+            </div>
+        </header>
 
-    <div id="app" class="container pn-container" v-cloak>
-        <div v-if="erroConexao" class="pt-mensagem erro">
-            Tentando reconectar ao servidor...
-        </div>
+        <div class="container pn-container" v-cloak>
+            <div v-if="erroConexao" class="pt-mensagem erro">
+                Tentando reconectar ao servidor...
+            </div>
 
-        <!-- Senha chamada agora -->
-        <section class="pn-chamada">
-            <div class="pn-bloco">
-                <span class="pn-rotulo">Senha</span>
-                <div class="pn-codigo">{{ senhaChamada ? senhaChamada.codigoSenha : 'AGUARDANDO' }}</div>
-                <div v-if="senhaChamada" class="pn-detalhes">
-                    <span class="pt-badge" :class="senhaChamada.prioritaria ? 'prio' : 'normal'">
-                        {{ senhaChamada.prioritaria ? 'Prioritária' : 'Normal' }}
-                    </span>
-                    <span class="pn-servico">{{ senhaChamada.tipoAtendimento }}</span>
+            <!-- Senha chamada agora -->
+            <section class="pn-chamada">
+                <div class="pn-bloco">
+                    <span class="pn-rotulo">Senha</span>
+                    <div class="pn-codigo">{{ senhaChamada ? senhaChamada.codigoSenha : 'AGUARDANDO' }}</div>
+                    <div v-if="senhaChamada" class="pn-detalhes">
+                        <span class="pt-badge" :class="senhaChamada.prioritaria ? 'prio' : 'normal'">
+                            {{ senhaChamada.prioritaria ? 'Prioritária' : 'Normal' }}
+                        </span>
+                        <span class="pn-servico">{{ senhaChamada.tipoAtendimento }}</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="pn-bloco pn-bloco-guiche">
-                <span class="pn-rotulo">Guichê</span>
-                <div class="pn-guiche">{{ senhaChamada ? senhaChamada.guicheNumero : '--' }}</div>
-            </div>
-        </section>
+                <div class="pn-bloco pn-bloco-guiche">
+                    <span class="pn-rotulo">Guichê</span>
+                    <div class="pn-guiche">{{ senhaChamada ? senhaChamada.guicheNumero : '--' }}</div>
+                </div>
+            </section>
 
-        <!-- Histórico -->
-        <section class="pt-card">
-            <h2>Últimas Senhas Chamadas</h2>
-            <table class="pt-tabela pn-tabela">
-                <thead>
-                    <tr>
-                        <th>Senha</th>
-                        <th>Serviço</th>
-                        <th>Tipo</th>
-                        <th>Guichê</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-if="historico.length === 0">
-                        <td colspan="4" class="pt-vazio">Nenhuma senha anterior registrada.</td>
-                    </tr>
-                    <tr v-for="item in historico" :key="item.codigoSenha">
-                        <td class="pn-tab-senha">{{ item.codigoSenha }}</td>
-                        <td>{{ item.tipoAtendimento }}</td>
-                        <td>
-                            <span class="pt-badge" :class="item.prioritaria ? 'prio' : 'normal'">
-                                {{ item.prioritaria ? 'Prioritária' : 'Normal' }}
-                            </span>
-                        </td>
-                        <td class="pn-tab-guiche">{{ item.guicheNumero }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+            <!-- Histórico -->
+            <section class="pt-card">
+                <h2>Últimas Senhas Chamadas</h2>
+                <table class="pt-tabela pn-tabela">
+                    <thead>
+                        <tr>
+                            <th>Senha</th>
+                            <th>Serviço</th>
+                            <th>Tipo</th>
+                            <th>Guichê</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-if="historico.length === 0">
+                            <td colspan="4" class="pt-vazio">Nenhuma senha anterior registrada.</td>
+                        </tr>
+                        <tr v-for="item in historico" :key="item.codigoSenha">
+                            <td class="pn-tab-senha">{{ item.codigoSenha }}</td>
+                            <td>{{ item.tipoAtendimento }}</td>
+                            <td>
+                                <span class="pt-badge" :class="item.prioritaria ? 'prio' : 'normal'">
+                                    {{ item.prioritaria ? 'Prioritária' : 'Normal' }}
+                                </span>
+                            </td>
+                            <td class="pn-tab-guiche">{{ item.guicheNumero }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
     </div>
 
     <script src="js/painelApp.js"></script>
