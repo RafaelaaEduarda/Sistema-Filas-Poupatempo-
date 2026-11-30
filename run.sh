@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+C:\Program Files\Java\jdk-24\bin#!/usr/bin/env bash
 
 set -e
 

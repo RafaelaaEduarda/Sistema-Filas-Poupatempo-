@@ -3,60 +3,52 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Poupatempo - Emissão de Senhas</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- Vue.js 3 CDN -->
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="css/emissao.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
+    <script src="js/emissaoApp.js" defer></script>
 </head>
 
 <body>
-    <div id="app" class="container">
+    <main id="app" class="container">
         <h1>Emissão de Senha - Poupatempo</h1>
+
+        <p v-if="erro" role="alert">{{ erro }}</p>
+
         <form @submit.prevent="emitirSenha">
-            <label for="tipo">Selecione o Serviço:</label><br>
-            <select id="tipo" v-model="tipoSelecionado" required>
+            <label for="tipo">Selecione o serviço:</label>
+            <select id="tipo" v-model="tipoSelecionado" required :disabled="carregandoTipos">
                 <option disabled value="">Escolha um serviço</option>
-                <option value="1">Documentos Pessoais (IIRGD)</option>
-                <option value="2">Trânsito e Veículos (Detran-SP)</option>
-                <option value="3">Trabalho e Emprego (Sert / PAT)</option>
-                <option value="4">Serviços Municipais e Concessionárias</option>
+                <option v-for="tipo in tipos" :key="tipo.id" :value="String(tipo.id)">
+                    {{ tipo.nome }}
+                </option>
             </select>
-            <br>
 
             <label>
-                <input type="checkbox" v-model="prioritaria"> Atendimento Prioritário
+                <input type="checkbox" v-model="prioritaria">
+                Atendimento prioritário
             </label>
-            <br><br>
 
-            <button type="submit">Emitir Senha</button>
+            <button type="submit" :disabled="enviando || !tipoSelecionado">
+                {{ enviando ? 'Emitindo...' : 'Emitir senha' }}
+            </button>
         </form>
 
-        <div v-if="senhaGerada" style="margin-top: 20px; padding: 15px; background: #e6f7ff; border-radius: 4px;">
-            <h3>Senha Gerada com Sucesso!</h3>
+        <section v-if="senhaGerada" aria-live="polite">
+            <h2>Senha emitida</h2>
             <p><strong>Código:</strong> {{ senhaGerada.codigo }}</p>
-            <p><strong>Horário:</strong> {{ senhaGerada.horario }}</p>
-            <p><strong>Tempo Estimado de Espera:</strong> {{ senhaGerada.tempoEstimado }} min</p>
-        </div>
-    </div>
-
-    <script>
-        const { createApp } = Vue;
-        createApp({
-            data() {
-                return {
-                    tipoSelecionado: '',
-                    prioritaria: false,
-                    senhaGerada: null
-                }
-            },
-            methods: {
-                emitirSenha() {
-                    // Aqui será feita a requisição AJAX (fetch) para o Servlet responsável
-                    alert('Senha solicitada para o serviço ID: ' + this.tipoSelecionado);
-                }
-            }
-        }).mount('#app');
-    </script>
+            <p><strong>Serviço:</strong> {{ senhaGerada.tipoAtendimento }}</p>
+            <p><strong>Prioridade:</strong> {{ senhaGerada.prioritaria ? 'Prioritária' : 'Normal' }}</p>
+            <p><strong>Emitida em:</strong> {{ senhaGerada.horario }}</p>
+            <p><strong>Status:</strong> {{ senhaGerada.status }}</p>
+            <p><strong>Pessoas à frente nesta fila:</strong> {{ senhaGerada.pessoasNaFrente }}</p>
+            <p>
+                <strong>Tempo estimado de espera:</strong> {{ senhaGerada.tempoEstimadoMinutos }} min
+            </p>
+        </section>
+    </main>
 </body>
 
 </html>

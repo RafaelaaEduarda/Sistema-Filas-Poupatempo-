@@ -1,0 +1,16 @@
+#app form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+#app form label input[type="checkbox"] {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+#app form button {
+    display: block;
+}
