@@ -29,7 +29,7 @@ public class GuicheDAO {
     /**
      * Busca o guichê e BLOQUEIA a linha (SELECT ... FOR UPDATE) até o fim da
      * transação. Impede que dois cliques do mesmo guichê processem a chamada
-     * ao mesmo tempo e garante a leitura correta do contador de prioritárias.
+     * ao mesmo tempo.
      */
     public Guiche buscarParaAtualizacao(Connection conn, int numero) throws SQLException {
         return buscar(conn, numero, true);
@@ -103,17 +103,6 @@ public class GuicheDAO {
             } else {
                 stmt.setString(1, nomeAtendente);
             }
-            stmt.setInt(2, numero);
-            stmt.executeUpdate();
-        }
-    }
-
-    /** Atualiza quantas prioritárias seguidas o guichê chamou (RF07). */
-    public void atualizarContador(Connection conn, int numero, int contador) throws SQLException {
-        String sql = "UPDATE guiches SET contador_prio = ? WHERE numero = ?";
-
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, contador);
             stmt.setInt(2, numero);
             stmt.executeUpdate();
         }

@@ -147,6 +147,55 @@ public class SenhaDAO {
         }
     }
 
+    /**
+     * Trava do serviço no banco: bloqueia (FOR UPDATE) a linha do tipo de
+     * atendimento até o fim da transação. Duas chamadas do MESMO serviço,
+     * de qualquer guichê, passam uma de cada vez; serviços diferentes não
+     * se bloqueiam. Não altera nada na tabela tipos_atendimento.
+     */
+    public void bloquearServico(Connection conn, int tipoAtendimentoId) throws SQLException {
+        String sql = "SELECT id FROM tipos_atendimento WHERE id = ? FOR UPDATE";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, tipoAtendimentoId);
+            stmt.executeQuery().close();
+        }
+    }
+
+    /**
+     * Quantas prioritárias o SERVIÇO chamou seguidas por último (0, 1 ou 2),
+     * calculado pelo histórico: olha as 2 últimas senhas chamadas do tipo,
+     * da mais recente para a mais antiga, e conta prioritárias até achar
+     * uma normal (RF07). Conta todas as senhas que já foram chamadas,
+     * inclusive as que depois ficaram AUSENTE ou FINALIZADA.
+     *
+     * Limitação: chamada_horario tem precisão de segundos. Se duas chamadas
+     * do mesmo serviço acontecerem no mesmo segundo, a ordem entre elas é
+     * desempatada pelo id, que pode não ser a ordem real da chamada.
+     */
+    public int contarPrioritariasSeguidas(int tipoAtendimentoId) throws SQLException {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            return contarPrioritariasSeguidas(conn, tipoAtendimentoId);
+        }
+    }
+
+    public int contarPrioritariasSeguidas(Connection conn, int tipoAtendimentoId) throws SQLException {
+        String sql = "SELECT prioritaria FROM senhas "
+                + "WHERE tipo_atendimento_id = ? AND chamada_horario IS NOT NULL "
+                + "ORDER BY chamada_horario DESC, id DESC LIMIT 2";
+
+        int seguidas = 0;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, tipoAtendimentoId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next() && rs.getBoolean("prioritaria")) {
+                    seguidas++;
+                }
+            }
+        }
+        return seguidas;
+    }
+
     /** Senhas AGUARDANDO de um serviço, na ordem de emissão (RF05). */
     public List<Senha> listarAguardando(int tipoAtendimentoId) throws SQLException {
         String sql = "SELECT " + COLUNAS + " FROM senhas "

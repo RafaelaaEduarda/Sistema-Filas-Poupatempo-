@@ -101,7 +101,7 @@ public class AtendenteService {
                 guiche.getNumero(),
                 guiche.getAtendenteNome(),
                 servico,
-                guiche.getContadorPrio(),
+                senhaDAO.contarPrioritariasSeguidas(guiche.getTipoAtendimentoId()),
                 ativa == null ? null : paraDTO(ativa),
                 aguardando.size() - prioritarias,
                 prioritarias,

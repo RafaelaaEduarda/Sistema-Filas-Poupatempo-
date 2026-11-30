@@ -76,7 +76,7 @@ public class AtendenteDTO {
         private int numeroGuiche;
         private String nomeAtendente;
         private String tipoAtendimento;
-        private int contadorPrio;            // prioritárias seguidas (0, 1 ou 2)
+        private int contadorPrio;            // prioritárias seguidas do SERVIÇO (0, 1 ou 2)
         private SenhaItemDTO senhaAtual;     // null se o guichê está livre
         private int totalNormais;            // aguardando na fila normal
         private int totalPrioritarias;       // aguardando na fila prioritária
