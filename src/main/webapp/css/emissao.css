@@ -1,16 +1,73 @@
+/* =====================================================================
+   Estilos específicos da interface de Emissão (emissao.html)
+   O tema comum está em style.css. Aqui ficam só as classes "em-".
+   ===================================================================== */
+
 #app form label {
+    display: block;
+}
+
+/* Caixa de seleção "Atendimento prioritário" */
+#app form label.em-check {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 20px;
+    font-size: 15px;
+    color: var(--pt-grafite);
 }
 
-#app form label input[type="checkbox"] {
-    width: auto;
+#app form label.em-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
     max-width: none;
     margin: 0;
+    accent-color: var(--pt-vermelho);
 }
 
 #app form button {
     display: block;
+}
+
+/* ---------- Senha emitida ---------- */
+.em-senha {
+    text-align: center;
+    border-top: 5px solid var(--pt-vermelho);
+}
+
+.em-codigo {
+    font-size: 72px;
+    font-weight: bold;
+    color: var(--pt-vermelho);
+    letter-spacing: 4px;
+    line-height: 1.1;
+    margin: 8px 0 12px;
+}
+
+.em-dados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 20px 0 0;
+    text-align: center;
+}
+
+.em-dados div {
+    padding: 12px;
+    background: var(--pt-cinza-fundo);
+    border-radius: 6px;
+}
+
+.em-dados dt {
+    font-size: 12px;
+    color: var(--pt-cinza-texto);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.em-dados dd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--pt-grafite);
 }

@@ -4,7 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -46,15 +47,17 @@ public class EmissaoDAO {
                 long proximoNumero = buscarProximoNumero(conn, tipoAtendimentoId, prioritaria,
                         tipo.getSigla(), classe) + 1;
                 String codigo = prefixo + String.format(Locale.ROOT, "%03d", proximoNumero);
+                LocalDateTime emissaoHorario = LocalDateTime.now(ZoneId.of("America/Sao_Paulo"));
 
                 String sql = "INSERT INTO senhas "
                         + "(codigo_senha, tipo_atendimento_id, prioritaria, status, emissao_horario) "
-                        + "VALUES (?, ?, ?, ?, NOW())";
+                        + "VALUES (?, ?, ?, ?, ?)";
                 try (PreparedStatement stmt = conn.prepareStatement(sql)) {
                     stmt.setString(1, codigo);
                     stmt.setInt(2, tipoAtendimentoId);
                     stmt.setBoolean(3, prioritaria);
                     stmt.setString(4, StatusSenha.AGUARDANDO.getValorBanco());
+                    stmt.setObject(5, emissaoHorario);
                     if (stmt.executeUpdate() != 1) {
                         throw new SQLException("A senha não foi inserida.");
                     }
@@ -91,7 +94,7 @@ public class EmissaoDAO {
                 int tipoId = rs.getInt("tipo_atendimento_id");
                 boolean prioritaria = rs.getBoolean("prioritaria");
                 String status = rs.getString("status");
-                Timestamp emissaoHorario = rs.getTimestamp("emissao_horario");
+                LocalDateTime emissaoHorario = rs.getObject("emissao_horario", LocalDateTime.class);
                 String codigoEncontrado = rs.getString("codigo_senha");
                 String tipoNome = rs.getString("tipo_nome");
                 if (emissaoHorario == null) {
@@ -109,11 +112,7 @@ public class EmissaoDAO {
                         prioritaria,
                         status,
                         emissaoHorario,
-                        pessoasNaFrente,
-                        contarAguardando(conn, tipoId),
-                        contarEmAtendimento(conn, tipoId),
-                        buscarDuracaoMediaSegundos(conn, tipoId),
-                        contarGuichesAtivos(conn, tipoId));
+                        pessoasNaFrente);
             }
         }
     }
@@ -147,7 +146,8 @@ public class EmissaoDAO {
         }
     }
 
-    private int contarNaFrente(Connection conn, int id, int tipoId, boolean prioritaria, Timestamp emissaoHorario)
+    private int contarNaFrente(
+            Connection conn, int id, int tipoId, boolean prioritaria, LocalDateTime emissaoHorario)
             throws SQLException {
         String sql = "SELECT COUNT(*) FROM senhas "
                 + "WHERE tipo_atendimento_id = ? AND prioritaria = ? AND status = 'AGUARDANDO' "
@@ -155,63 +155,9 @@ public class EmissaoDAO {
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, tipoId);
             stmt.setBoolean(2, prioritaria);
-            stmt.setTimestamp(3, emissaoHorario);
-            stmt.setTimestamp(4, emissaoHorario);
+            stmt.setObject(3, emissaoHorario);
+            stmt.setObject(4, emissaoHorario);
             stmt.setInt(5, id);
-            try (ResultSet rs = stmt.executeQuery()) {
-                rs.next();
-                return rs.getInt(1);
-            }
-        }
-    }
-
-    private int contarAguardando(Connection conn, int tipoId) throws SQLException {
-        return contarPorStatus(conn, tipoId, "AGUARDANDO");
-    }
-
-    private int contarEmAtendimento(Connection conn, int tipoId) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM senhas "
-                + "WHERE tipo_atendimento_id = ? AND status IN ('CHAMADA', 'EM ATENDIMENTO')";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, tipoId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                rs.next();
-                return rs.getInt(1);
-            }
-        }
-    }
-
-    private int contarPorStatus(Connection conn, int tipoId, String status) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM senhas WHERE tipo_atendimento_id = ? AND status = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, tipoId);
-            stmt.setString(2, status);
-            try (ResultSet rs = stmt.executeQuery()) {
-                rs.next();
-                return rs.getInt(1);
-            }
-        }
-    }
-
-    private Double buscarDuracaoMediaSegundos(Connection conn, int tipoId) throws SQLException {
-        String sql = "SELECT AVG(TIMESTAMPDIFF(SECOND, inicio_horario, termino_horario)) "
-                + "FROM senhas WHERE tipo_atendimento_id = ? AND status = 'FINALIZADA' "
-                + "AND inicio_horario IS NOT NULL AND termino_horario > inicio_horario";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, tipoId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                rs.next();
-                double media = rs.getDouble(1);
-                return rs.wasNull() ? null : media;
-            }
-        }
-    }
-
-    private int contarGuichesAtivos(Connection conn, int tipoId) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM guiches WHERE tipo_atendimento_id = ? "
-                + "AND atendente_nome IS NOT NULL AND TRIM(atendente_nome) <> ''";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, tipoId);
             try (ResultSet rs = stmt.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
@@ -224,11 +170,7 @@ public class EmissaoDAO {
             String tipoAtendimento,
             boolean prioritaria,
             String status,
-            Timestamp emissaoHorario,
-            int pessoasNaFrente,
-            int totalAguardando,
-            int atendimentosAtivos,
-            Double duracaoMediaSegundos,
-            int guichesAtivos) {
+            LocalDateTime emissaoHorario,
+            int pessoasNaFrente) {
     }
 }

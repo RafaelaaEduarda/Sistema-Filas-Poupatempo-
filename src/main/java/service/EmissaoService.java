@@ -54,24 +54,14 @@ public class EmissaoService {
         }
 
         StatusSenha status = StatusSenha.doBanco(dados.status());
-        Integer estimativa = 1;
-        if (status == StatusSenha.AGUARDANDO
-                && dados.duracaoMediaSegundos() != null
-                && dados.duracaoMediaSegundos() > 0
-                && dados.guichesAtivos() > 0) {
-            int pessoasEstimadasNaFrente = Math.max(0, dados.totalAguardando() - 1)
-                    + dados.atendimentosAtivos();
-            double segundosEstimados = pessoasEstimadasNaFrente * dados.duracaoMediaSegundos()
-                    / dados.guichesAtivos();
-            estimativa = Math.max(1, (int) Math.ceil(segundosEstimados / 60.0));
-        }
+        int estimativa = Math.max(1, dados.pessoasNaFrente() * 5);
 
         return new SenhaEmitidaDTO(
                 dados.codigo(),
                 dados.tipoAtendimento(),
                 dados.prioritaria(),
                 status.getValorBanco(),
-                dados.emissaoHorario().toLocalDateTime().format(FORMATO_HORARIO),
+                dados.emissaoHorario().format(FORMATO_HORARIO),
                 dados.pessoasNaFrente(),
                 estimativa);
     }

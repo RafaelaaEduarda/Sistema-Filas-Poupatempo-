@@ -4,6 +4,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -84,12 +87,13 @@ public class SenhaDAO {
      * já chamou a senha, nenhuma linha é alterada e o método retorna false.
      */
     public boolean marcarComoChamada(Connection conn, int senhaId, int numeroGuiche) throws SQLException {
-        String sql = "UPDATE senhas SET status = 'CHAMADA', guiche_numero = ?, chamada_horario = NOW() "
+        String sql = "UPDATE senhas SET status = 'CHAMADA', guiche_numero = ?, chamada_horario = ? "
                 + "WHERE id = ? AND status = 'AGUARDANDO'";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, numeroGuiche);
-            stmt.setInt(2, senhaId);
+            stmt.setObject(2, horarioAtualSaoPaulo());
+            stmt.setInt(3, senhaId);
             return stmt.executeUpdate() == 1;
         }
     }
@@ -135,14 +139,15 @@ public class SenhaDAO {
                 throw new IllegalArgumentException("Transição não suportada por este método: " + novo);
         }
 
-        String sql = "UPDATE senhas SET status = ?, " + colunaHorario + " = NOW() "
+        String sql = "UPDATE senhas SET status = ?, " + colunaHorario + " = ? "
                 + "WHERE id = ? AND status = ?";
 
         try (Connection conn = ConnectionFactory.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, novo.getValorBanco());
-            stmt.setInt(2, senhaId);
-            stmt.setString(3, atual.getValorBanco());
+            stmt.setObject(2, horarioAtualSaoPaulo());
+            stmt.setInt(3, senhaId);
+            stmt.setString(4, atual.getValorBanco());
             return stmt.executeUpdate() == 1;
         }
     }
@@ -176,10 +181,19 @@ public class SenhaDAO {
         s.setStatus(rs.getString("status"));
         int guiche = rs.getInt("guiche_numero");
         s.setGuicheNumero(rs.wasNull() ? null : guiche);
-        s.setEmissaoHorario(rs.getTimestamp("emissao_horario"));
-        s.setChamadaHorario(rs.getTimestamp("chamada_horario"));
-        s.setInicioHorario(rs.getTimestamp("inicio_horario"));
-        s.setTerminoHorario(rs.getTimestamp("termino_horario"));
+        s.setEmissaoHorario(lerHorario(rs, "emissao_horario"));
+        s.setChamadaHorario(lerHorario(rs, "chamada_horario"));
+        s.setInicioHorario(lerHorario(rs, "inicio_horario"));
+        s.setTerminoHorario(lerHorario(rs, "termino_horario"));
         return s;
+    }
+
+    private LocalDateTime horarioAtualSaoPaulo() {
+        return LocalDateTime.now(ZoneId.of("America/Sao_Paulo"));
+    }
+
+    private Timestamp lerHorario(ResultSet rs, String coluna) throws SQLException {
+        LocalDateTime horario = rs.getObject(coluna, LocalDateTime.class);
+        return horario == null ? null : Timestamp.valueOf(horario);
     }
 }
